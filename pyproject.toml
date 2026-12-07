@@ -1,0 +1,11 @@
+[project]
+name = "fatmpc-mcp"
+version = "0.1.0"
+description = "Full access to your PC over MCP, for web chat apps like Gemini"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+dependencies = [
+    "mcp>=2.3.0",
+    "uvicorn>=0.54.0",
+]
