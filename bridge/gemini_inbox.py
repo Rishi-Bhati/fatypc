@@ -1,7 +1,7 @@
 #!/usr/bin/python3 -I
 """gemini-inbox: the Gemini side of the ask-gemini bridge.
 
-Gemini runs these through fatmpc-mcp's run_command:
+Gemini runs these through fatypc's run_command:
   gemini-inbox answer <project> <qid> <<'END_OF_ANSWER'   save an answer (stdin), then wait
   gemini-inbox wait <project>                              wait for the next question
 Waiting blocks for up to ~90 seconds and prints the next unanswered question from

@@ -7,7 +7,7 @@
   echo "question" | ask-gemini -C DIR
 
 The question is written to DIR/.gemini/questions/qN.md. If a Gemini session for DIR is still
-open, Gemini picks it up through `gemini-inbox wait` (fatmpc-mcp's run_command); otherwise a new
+open, Gemini picks it up through `gemini-inbox wait` (fatypc's run_command); otherwise a new
 Gemini chat is opened in the dedicated Chrome and told about the project and the question.
 Gemini answers by writing DIR/.gemini/answers/qN.md; this command waits for that file and
 prints it. Session details go to stderr; only the answer goes to stdout.
@@ -16,10 +16,10 @@ Settings (environment variables; all optional except the connector name if you r
   GEMINI_ACCOUNT        Google account to run Gemini as (also --account). If set, the command stops
                         when Gemini shows a different account. If unset, the browser's default
                         account is used.
-  GEMINI_APP_NAME       the connector's name in Gemini (default "Fatmpc Mcp")
+  GEMINI_APP_NAME       the connector's name in Gemini (default "Fatypc")
   GEMINI_CDP_PORT       Chrome remote-debugging port (default 9226)
   GEMINI_CHROME         Chrome/Chromium executable (default: first of google-chrome, chromium, ...)
-  GEMINI_CHROME_PROFILE Chrome user-data dir (default ~/.config/fatmpc-mcp/chrome-profile)
+  GEMINI_CHROME_PROFILE Chrome user-data dir (default ~/.config/fatypc/chrome-profile)
   GEMINI_CHROME_ARGS    extra Chrome flags, space separated
   GEMINI_DISPLAY        DISPLAY to give Chrome and agent-browser when the shell has none (e.g. :99)
   GEMINI_AGENT_BROWSER  the agent-browser command (default "agent-browser")
@@ -48,18 +48,18 @@ from pathlib import Path
 CDP_PORT = int(os.environ.get("GEMINI_CDP_PORT", "9226"))
 CHROME = os.environ.get("GEMINI_CHROME") or next(
     (p for n in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser") if (p := shutil.which(n))), "google-chrome")
-PROFILE = Path(os.environ.get("GEMINI_CHROME_PROFILE", Path.home() / ".config/fatmpc-mcp/chrome-profile"))
+PROFILE = Path(os.environ.get("GEMINI_CHROME_PROFILE", Path.home() / ".config/fatypc/chrome-profile"))
 CHROME_ARGS = shlex.split(os.environ.get("GEMINI_CHROME_ARGS", ""))
 AGENT_BROWSER = shlex.split(os.environ.get("GEMINI_AGENT_BROWSER", "agent-browser"))
 GEMINI_ACCOUNT = os.environ.get("GEMINI_ACCOUNT", "")
-APP_NAME = os.environ.get("GEMINI_APP_NAME", "Fatmpc Mcp")   # the connector's menu item in Gemini
+APP_NAME = os.environ.get("GEMINI_APP_NAME", "Fatypc")   # the connector's menu item in Gemini
 APP_TYPED = "@" + APP_NAME.split()[0]                        # what to type to bring up the connector in the @ menu
 MODELS = {"neon": "Deeper analysis", "deep": "Deeper analysis",
           "hydrogen": "Everyday help", "fast": "Everyday help", "auto": "Auto"}
 # Gemini's replies when it has no usable tools in a turn (e.g. its tool-call quota is used up).
 NO_TOOLS = re.compile(r"tool calls? remaining|no (\S+ ){0,3}tool( call)?s? (are |is )?(available|accessible)"
                       r"|(tool execution|tools?\b[^.]{0,80}?) (isn't|is not|aren't|are not) available"
-                      r"|(can't|cannot|can not|unable to) (access|reach|use) (the )?(vm|(fatmpc|vm).?mcp|workspace|project|tools)"
+                      r"|(can't|cannot|can not|unable to) (access|reach|use) (the )?(vm|(fatypc|vm).?mcp|workspace|project|tools)"
                       r"|don't have access to (a |the )?(vm|tools)", re.I)
 STARTUP_GRACE = 600        # a new session may take this long before its first heartbeat
 HEARTBEAT_STALE = 300      # an existing session counts as dead after this much silence
@@ -180,13 +180,13 @@ def ensure_chrome() -> None:
     subprocess.Popen([CHROME, f"--user-data-dir={PROFILE}", "--profile-directory=Default",
                       "--remote-debugging-address=127.0.0.1", f"--remote-debugging-port={CDP_PORT}",
                       *CHROME_ARGS, "about:blank"], env=_env(), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=open(Path(tempfile.gettempdir()) / "fatmpc-chrome.log", "ab"), start_new_session=True)
+                     stderr=open(Path(tempfile.gettempdir()) / "fatypc-chrome.log", "ab"), start_new_session=True)
     for _ in range(30):
         if cdp_up():
             return
         time.sleep(1)
     raise RuntimeError("Chrome didn't come up on the debugging port (see GEMINI_CHROME, GEMINI_CHROME_ARGS, "
-                       "GEMINI_DISPLAY; log: fatmpc-chrome.log in the temp dir)")
+                       "GEMINI_DISPLAY; log: fatypc-chrome.log in the temp dir)")
 
 
 def prompt_text(project: Path, qid: str, question: str, window: int) -> str:

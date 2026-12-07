@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Set up fatmpc-mcp as systemd user services.
+# Set up fatypc as systemd user services.
 #
 #   ./install.sh <public-url> [full|<folder>] [--tunnel <cloudflared-config.yml>]
 #
@@ -23,23 +23,23 @@ command -v systemctl >/dev/null || { echo "systemd is required for this installe
 
 uv sync
 
-CONF="${XDG_CONFIG_HOME:-$HOME/.config}/fatmpc-mcp"
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/fatypc"
 UNITS="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 mkdir -p "$CONF" "$UNITS"
 {
   echo "PUBLIC_URL=$URL"
   echo "PORT=${PORT:-8791}"
   if [ "$MODE" = full ]; then echo "ACCESS=full"; else echo "WORKSPACE=$(realpath "$MODE")"; echo "#ALLOW_NETWORK=1"; fi
-  echo "#FATMPC_HIDDEN=~/.config/some-secret:~/.password-store"
-  echo "#FATMPC_READONLY=~/.gitconfig"
+  echo "#FATYPC_HIDDEN=~/.config/some-secret:~/.password-store"
+  echo "#FATYPC_READONLY=~/.gitconfig"
   # Commands run by the model use this PATH (systemd's default one is minimal).
   echo "PATH=$PATH"
 } > "$CONF/env"
 chmod 600 "$CONF/env"
 
-cat > "$UNITS/fatmpc-mcp.service" <<UNIT
+cat > "$UNITS/fatypc.service" <<UNIT
 [Unit]
-Description=fatmpc-mcp: your PC over MCP
+Description=fatypc: your PC over MCP
 After=network-online.target
 
 [Service]
@@ -53,11 +53,11 @@ RestartSec=3
 WantedBy=default.target
 UNIT
 
-ENABLE=(fatmpc-mcp.service)
+ENABLE=(fatypc.service)
 if [ -n "$TUNNEL" ]; then
-  cat > "$UNITS/fatmpc-mcp-tunnel.service" <<UNIT
+  cat > "$UNITS/fatypc-tunnel.service" <<UNIT
 [Unit]
-Description=cloudflared tunnel for fatmpc-mcp
+Description=cloudflared tunnel for fatypc
 
 [Service]
 ExecStart=$(command -v cloudflared) --no-autoupdate tunnel --config $(realpath "$TUNNEL") run
@@ -67,15 +67,15 @@ RestartSec=5
 [Install]
 WantedBy=default.target
 UNIT
-  ENABLE+=(fatmpc-mcp-tunnel.service)
+  ENABLE+=(fatypc-tunnel.service)
 fi
 
 systemctl --user daemon-reload
 systemctl --user enable --now "${ENABLE[@]}"
-systemctl --user restart fatmpc-mcp.service
+systemctl --user restart fatypc.service
 sleep 2
 echo
-echo "service: $(systemctl --user is-active fatmpc-mcp.service)"
+echo "service: $(systemctl --user is-active fatypc.service)"
 echo "MCP URL: $URL/mcp"
 echo "Passphrase (asked once when you connect the app): $(cat "$DIR/state/passphrase")"
 echo "Config:  $CONF/env   (edit, then ./run.sh restart)"

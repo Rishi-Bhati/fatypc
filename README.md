@@ -1,4 +1,4 @@
-# fatmpc-mcp
+# fatypc
 
 **Full access to your PC via MCP.** A small remote [MCP](https://modelcontextprotocol.io) server that lets a web chat app (the Gemini web app, and others that support custom MCP connectors) read and write files and run shell commands on your machine, with OAuth 2.1 and a passphrase in front.
 
@@ -35,19 +35,19 @@ It exists so you can use a model that only lives in a chat UI as if it were a co
 ## Quick start
 
 ```bash
-git clone https://github.com/Wizhill05/fatmpc-mcp.git
-cd fatmpc-mcp
+git clone https://github.com/Wizhill05/fatypc.git
+cd fatypc
 ./install.sh https://mcp.example.com            # full access
 ./install.sh https://mcp.example.com ~/projects # or: sandboxed to one folder
 ```
 
-`install.sh` runs `uv sync`, writes `~/.config/fatmpc-mcp/env`, installs and starts a `fatmpc-mcp.service` user unit, and prints the MCP URL and your passphrase. Then:
+`install.sh` runs `uv sync`, writes `~/.config/fatypc/env`, installs and starts a `fatypc.service` user unit, and prints the MCP URL and your passphrase. Then:
 
 ```bash
 ./run.sh status          # service state and /health
 ./run.sh logs
 ./run.sh passphrase      # show the passphrase; ./run.sh passphrase <new> sets one
-./run.sh restart         # after editing ~/.config/fatmpc-mcp/env
+./run.sh restart         # after editing ~/.config/fatypc/env
 ```
 
 Run `sudo loginctl enable-linger $USER` once if the service should start at boot without you logged in.
@@ -65,9 +65,9 @@ Any tunnel that gives you a stable https URL pointing at `127.0.0.1:8791` works.
 
 ```bash
 cloudflared tunnel login
-cloudflared tunnel create fatmpc-mcp
-cloudflared tunnel route dns fatmpc-mcp mcp.example.com
-cat > ~/.cloudflared/fatmpc-mcp.yml <<'EOF'
+cloudflared tunnel create fatypc
+cloudflared tunnel route dns fatypc mcp.example.com
+cat > ~/.cloudflared/fatypc.yml <<'EOF'
 tunnel: <the tunnel id printed by create>
 credentials-file: /home/<you>/.cloudflared/<the tunnel id>.json
 ingress:
@@ -75,7 +75,7 @@ ingress:
     service: http://127.0.0.1:8791
   - service: http_status:404
 EOF
-./install.sh https://mcp.example.com full --tunnel ~/.cloudflared/fatmpc-mcp.yml
+./install.sh https://mcp.example.com full --tunnel ~/.cloudflared/fatypc.yml
 ```
 
 The server hides `~/.cloudflared` from the model, so the tunnel credentials stay out of reach. A quick `trycloudflare.com` tunnel works for a first test but gets a new URL on every restart, which means reconnecting the app each time. Other tunnels (Tailscale Funnel, ngrok, a reverse proxy on a server you own) should work the same way; I've only run it through Cloudflare.
@@ -84,13 +84,13 @@ The server hides `~/.cloudflared` from the model, so the tunnel credentials stay
 
 1. In the app, add a custom MCP connector with the URL `https://mcp.example.com/mcp`.
 2. The app opens a login page served by this server. Enter the passphrase.
-3. Give the connector a name you'll recognise (the bridge types `@<first word>` to pick it; its default is **Fatmpc Mcp**).
+3. Give the connector a name you'll recognise (the bridge types `@<first word>` to pick it; its default is **Fatypc**).
 
 **Gemini web app:** open `https://gemini.google.com/app`, go to Settings → Connectors (also at `gemini.google.com/u/<n>/customize/connectors`), and add a custom app with the MCP URL. The exact labels change over time. Gemini asks before each new tool the first time; set the tools to "Always allow" if you want unattended runs.
 
 ## Configuration
 
-Set in `~/.config/fatmpc-mcp/env` (or the environment, when running by hand).
+Set in `~/.config/fatypc/env` (or the environment, when running by hand).
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -100,8 +100,8 @@ Set in `~/.config/fatmpc-mcp/env` (or the environment, when running by hand).
 | `WORKSPACE` | | Folder for sandboxed mode (used when `ACCESS` isn't `full`) |
 | `ALLOW_NETWORK` | off | `1` gives the sandbox network access |
 | `STATE_DIR` | `./state` | Passphrase and OAuth tokens (mode 600) |
-| `FATMPC_HIDDEN` | | Extra paths, colon-separated, to hide from the model |
-| `FATMPC_READONLY` | | Extra paths, colon-separated, the model may read but not write |
+| `FATYPC_HIDDEN` | | Extra paths, colon-separated, to hide from the model |
+| `FATYPC_READONLY` | | Extra paths, colon-separated, the model may read but not write |
 | `PATH` | your shell's, at install | `PATH` for commands the model runs |
 
 ## Security
@@ -117,7 +117,7 @@ What it does:
 What it does not do. In full mode the model can read everything else your user can: browser profiles and cookies, API keys and tokens in your home folder, git credentials, other projects. Anything it reads can end up in the chat provider's logs. It can also delete or overwrite anything you can. Text in files or on web pages the model reads can try to steer it (prompt injection). So:
 
 - Use a VM, a spare machine or a separate user account. Don't keep secrets you care about in that user's home.
-- Add secret locations to `FATMPC_HIDDEN`.
+- Add secret locations to `FATYPC_HIDDEN`.
 - Choose a long random passphrase (`./run.sh passphrase <new>`), and keep the URL private.
 - Use sandboxed mode when a single folder is enough.
 - Revoke access by deleting `state/oauth.json` and restarting.
@@ -127,8 +127,8 @@ What it does not do. In full mode the model can read everything else your user c
 `tests/e2e.py` runs the OAuth flow and then checks the tools and the protections against a running server. Use a throwaway instance:
 
 ```bash
-STATE_DIR=/tmp/fatmpc-test PUBLIC_URL=http://127.0.0.1:8793 PORT=8793 ACCESS=full .venv/bin/python server.py &
-uv run --no-project --with httpx python tests/e2e.py http://127.0.0.1:8793 "$(cat /tmp/fatmpc-test/passphrase)" full "$PWD"
+STATE_DIR=/tmp/fatypc-test PUBLIC_URL=http://127.0.0.1:8793 PORT=8793 ACCESS=full .venv/bin/python server.py &
+uv run --no-project --with httpx python tests/e2e.py http://127.0.0.1:8793 "$(cat /tmp/fatypc-test/passphrase)" full "$PWD"
 ```
 
 Use mode `sandbox` (with `WORKSPACE=...`) for sandboxed mode.

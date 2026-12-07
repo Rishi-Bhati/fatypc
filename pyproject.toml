@@ -1,5 +1,5 @@
 [project]
-name = "fatmpc-mcp"
+name = "fatypc"
 version = "0.1.0"
 description = "Full access to your PC over MCP, for web chat apps like Gemini"
 readme = "README.md"

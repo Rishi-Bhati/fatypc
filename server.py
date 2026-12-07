@@ -1,4 +1,4 @@
-"""fatmpc-mcp: full access to your PC over MCP, for web chat apps (Gemini, ChatGPT, Claude.ai, ...).
+"""fatypc: full access to your PC over MCP, for web chat apps (Gemini, ChatGPT, Claude.ai, ...).
 
 ACCESS=full: whole filesystem, unsandboxed shell with network, background processes via systemd-run.
 Otherwise (sandboxed folder mode):
@@ -74,11 +74,11 @@ UID = os.getuid()
 HIDDEN = [str(HERE), os.path.join(HOME, ".cloudflared"), f"/run/user/{UID}", "/run/docker.sock",
           "/var/lib/lxd/unix.socket", "/var/snap/lxd/common/lxd/unix.socket"]
 # Extra protected paths, colon-separated (for example your tunnel credentials or a password store).
-HIDDEN += [os.path.expanduser(p) for p in os.environ.get("FATMPC_HIDDEN", "").split(":") if p]
+HIDDEN += [os.path.expanduser(p) for p in os.environ.get("FATYPC_HIDDEN", "").split(":") if p]
 READONLY = [os.path.join(HOME, p) for p in (
     ".config/systemd", ".ssh", ".bashrc", ".profile", ".bash_profile", ".bash_login", ".bash_logout",
     ".bash_aliases", ".local/bin/env")]
-READONLY += [os.path.expanduser(p) for p in os.environ.get("FATMPC_READONLY", "").split(":") if p]
+READONLY += [os.path.expanduser(p) for p in os.environ.get("FATYPC_READONLY", "").split(":") if p]
 NO_FILE_TOOLS = ["/proc", "/sys", "/dev"]  # pseudo-filesystems (e.g. /proc/self/mem) are off limits
 HIDDEN = [os.path.realpath(p) for p in HIDDEN]
 READONLY = [os.path.realpath(p) for p in READONLY]
@@ -184,7 +184,7 @@ class Provider:
 provider = Provider(STATE_DIR / "oauth.json")
 
 mcp = MCPServer(
-    name="fatmpc-mcp",
+    name="fatypc",
     instructions=(
         f"You have full access to this Linux machine as user {os.environ.get('USER', 'the owner')}. "
         f"Relative paths resolve against the home folder {HOME}. run_command runs bash with "
@@ -219,11 +219,11 @@ SCOPE_NOTE = (
 )
 
 LOGIN_PAGE = """<!doctype html><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Authorize fatmpc-mcp</title>
+<title>Authorize fatypc</title>
 <style>body{{font:16px system-ui;background:#111;color:#eee;max-width:28rem;margin:4rem auto;padding:0 1rem}}
 input,button{{font:inherit;padding:.6rem;width:100%;box-sizing:border-box;margin:.4rem 0;border-radius:6px;border:1px solid #444;background:#1b1b1b;color:#eee}}
 button{{background:#eee;color:#111;cursor:pointer}}.err{{color:#f77}}</style>
-<h2>Authorize fatmpc-mcp</h2>
+<h2>Authorize fatypc</h2>
 <p>{scope}</p>
 {error}
 <form method=post><input type=hidden name=req value="{req}">

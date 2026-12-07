@@ -1,4 +1,4 @@
-"""End-to-end check of a running fatmpc-mcp server: OAuth flow, then the tools, then the protections.
+"""End-to-end check of a running fatypc server: OAuth flow, then the tools, then the protections.
 
   python tests/e2e.py <base-url> <passphrase> sandbox
   python tests/e2e.py <base-url> <passphrase> full <path-to-this-repo>
