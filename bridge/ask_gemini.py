@@ -201,7 +201,7 @@ Use {APP_NAME}'s tools (list_files, read_file, search, run_command) to look at t
 
 How to reply (important):
 1. The other agent can't see this chat, only what you hand in. When your answer is ready, hand it in with run_command: pipe your complete Markdown answer into the command `gemini-inbox answer {project} {qid}` (a quoted heredoc with the delimiter END_OF_ANSWER works well).
-""" + (f"""2. That's the only question in this session. After handing in, reply in this chat with one short line and stop. Don't change project files, and leave the .gemini folder alone.""" if window <= 0 else f"""2. That command saves the answer, then waits up to 90 seconds for a follow-up question and prints one of: QUESTION (research it and hand in the answer the same way, using the new question id), NO_QUESTION (run `gemini-inbox wait {project}` with run_command to keep waiting), or SESSION_OVER (stop and reply in this chat with one short line).
+""" + (f"""2. That's the only question in this session. After handing in, reply in this chat with one short line and stop. Don't change project files unless the question explicitly asks you to, and leave the .gemini folder alone.""" if window <= 0 else f"""2. That command saves the answer, then waits up to 90 seconds for a follow-up question and prints one of: QUESTION (research it and hand in the answer the same way, using the new question id), NO_QUESTION (run `gemini-inbox wait {project}` with run_command to keep waiting), or SESSION_OVER (stop and reply in this chat with one short line).
 3. Keep this going for about {window} minutes, until SESSION_OVER. Don't reply in this chat between questions. Don't change project files unless a question explicitly asks you to, and leave the .gemini folder alone.""")
 
 
